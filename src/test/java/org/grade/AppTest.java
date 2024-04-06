@@ -1,31 +1,21 @@
 package org.grade;
 
-import cn.hutool.core.io.FileUtil;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
 import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONUtil;
-import org.grade.common.Result;
-import org.grade.model.dto.Region.Point;
 import org.grade.model.dto.Region.RegionPutScoreRequest;
 import org.grade.utils.OSSUtil;
-import org.grade.utils.PyUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import javax.annotation.Resource;
-import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import java.util.ArrayList;
 import java.util.HashMap;
-
-import static org.grade.constant.PythonConstants.SEG_SCRIPT_PATH;
 
 @SpringBootTest
 public class AppTest {

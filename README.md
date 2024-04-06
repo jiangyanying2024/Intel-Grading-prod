@@ -1,5 +1,9 @@
 # 智能阅卷平台
 
+> 作者：**赛鸭脖团队**
+>
+> 快速应用：[阅卷辅助平台](https://aistudio.baidu.com/application/detail/24334)
+
 ## 📃项目介绍
 
 本项目是基于 Spring Security + MQ + Redis 结合深度学习技术实现**智能化评阅**的阅卷平台。系统以智能评阅为核心，提供题组管理、任务分配、智能评分、个性评语、学情分析和知识延展等功能，实现评阅全流程智能化的解决方案。
@@ -117,5 +121,7 @@
 | ErnieBot                        | ErnieBot是一个预训练的自然语言处理模型，用于生成文本。       | 在这个程序中，ErnieBot用于根据提取的文本信息生成AI评语。     |
 
 ## 🔨系统架构
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062147185.svg)
 
 ## 📂功能展示
