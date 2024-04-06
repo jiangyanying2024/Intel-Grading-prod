@@ -12,6 +12,8 @@
 
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404051650374.png)
 
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062243364.png)
+
 ## 💡亮点简介
 
 ### 前端
@@ -125,3 +127,30 @@
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062147185.svg)
 
 ## 📂功能展示
+
+### 题组上传
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404051650374.png)
+
+### 划分题目
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062246044.png)
+
+### 任务分配
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062247621.png)
+
+### 阅卷详情
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062247362.png)
+
+### 智能评阅
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062248353.png)
+
+### 学情分析
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062249632.png)
+
+### 多样评语
+
