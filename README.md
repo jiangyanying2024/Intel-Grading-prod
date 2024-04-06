@@ -2,7 +2,7 @@
 
 > 作者：**赛鸭脖团队**
 >
-> 快速应用：[阅卷辅助平台](https://aistudio.baidu.com/application/detail/24334)
+> 快速应用：[阅卷辅助平台](https://aistudio.baidu.com/application/detail/24561)
 
 ## 📃项目介绍
 
