@@ -4,14 +4,14 @@
 >
 > 阅卷辅助平台应用：
 >
-> * [预览版](https://aistudio.baidu.com/application/detail/24561)（由于云服算力限制原因，预览版占不支持输出）
-> * [标准版](https://aistudio.baidu.com/application/detail/24334)（可完整体验功能，标准版在12.00~17.00限时开放）
+> * [轻量版](https://aistudio.baidu.com/application/detail/24561)（由于云服算力限制原因，轻量版使用超轻量化OCR模型）
+> * [标准版](https://aistudio.baidu.com/application/detail/24334)（标准版使用高精度模型，限时12:00~17:00开放）
 
 ## 📃项目介绍
 
 本项目是基于 Spring Security + MQ + Redis 结合深度学习技术实现**智能化评阅**的阅卷平台。系统以智能评阅为核心，提供题组管理、任务分配、智能评分、个性评语、学情分析和知识延展等功能，实现评阅全流程智能化的解决方案。
 
-主要包含三大角色：学生、阅卷老师、校园管理者。
+主要包含三大角色：阅卷科目组长、阅卷老师、学生。
 
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404051650374.png)
 
@@ -51,7 +51,7 @@
 
 ## 💾功能概要
 
-### 校园管理者
+### 阅卷科目组长
 
 1. 上传题组：支持上传多格式的答题卡压缩包，文件格式支持：zip、7z、tar、rar、gz等。
 2. 预览样卷：支持点击图片，开启图片放大预览功能进行快速浏览。
@@ -112,6 +112,14 @@
 | commons-compress | 支持多种解压方式    | 1.21          |
 | RabbitMQ         | 提供消息队列服务    | 2.7.3         |
 
+### 应用
+
+| 技术       | 作用                                                         | 版本  |
+| ---------- | ------------------------------------------------------------ | ----- |
+| Gradio     | Gradio是一个用于快速创建可分享的机器学习模型的Web应用界面的库。 | 3.5.0 |
+| FastDeploy | FastDeploy是一个用于部署机器学习和深度学习模型的工具。       | 1.0.7 |
+| ErnieBot   | ErnieBot是一个预训练的自然语言处理模型，用于生成文本。       | 0.5.3 |
+
 ### 算法
 
 | 技术                            | 作用                                                         | 版本                                                         |
@@ -125,9 +133,6 @@
 | 多损失函数（MultiLoss）         | 进行多任务学习、通过加权损失函数来加快模型训练、加速收敛、提高效率；多正则化、防止过拟合。 | 包括CTCLoss和NRTRLoss、这两种损失函数通过前向传播进行加权组合 |
 | 模型后处理方法（PostProcess）   | 将模型输出的预测结果转换为文本标签，并进行解码和后处理，以便进一步评估模型的性能或生成最终的识别结果。 | 主要是CTCLabelDecode解码和整合。                             |
 | 动态学习率（CosineAnnealingLR） | 通过动态调节学习率来增加模型对数据的适应能力、加快模型训练和收敛。 | 使用cosnie余弦退火周期、前期降低学习率，后期升高学习率。     |
-| Gradio                          | Gradio是一个用于快速创建可分享的机器学习模型的Web应用界面的库。 | 在这个程序中，Gradio用于创建一个用户友好的界面，让用户能够上传图片并接收AI评语。 |
-| FastDeploy                      | FastDeploy是一个用于部署机器学习和深度学习模型的工具。       | 这里它被用来部署OCR（光学字符识别）模型，以便从用户上传的图片中提取文本。 |
-| ErnieBot                        | ErnieBot是一个预训练的自然语言处理模型，用于生成文本。       | 在这个程序中，ErnieBot用于根据提取的文本信息生成AI评语。     |
 
 ## 🔨系统架构
 
@@ -135,29 +140,52 @@
 
 ## 📂功能展示
 
-### 题组上传
+本系统分为三个角色：阅卷科目组长、学生和阅卷老师，各角色功能如下图：
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404091131620.svg)
+
+### 个人信息管理
+
+#### 登录注册界面
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404091136816.png)
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404091137329.png)
+
+#### 个人信息界面
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404091138365.png)
+
+### 题组录入与管理
 
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404051650374.png)
 
-### 划分题目
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404091140140.png)
+
+### 任务分配管理
+
+#### 划分题目界面
 
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062246044.png)
 
-### 任务分配
+#### 任务分配界面
 
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062247621.png)
 
-### 阅卷详情
+### 阅卷进度详情
 
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062247362.png)
 
-### 智能评阅
-
-![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062248353.png)
-
-### 学情分析
+### 考生学情分析
 
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062249632.png)
 
-### 多样评语
+### 智能评阅辅助
 
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404091520084.png)
+
+### 多样评语设计
+
+### 考试信息查询
+
+### 知识延展指导
