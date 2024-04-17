@@ -255,9 +255,9 @@
 
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172325515.jpg)
 
-**选择标签：**
+**评语参数：**
 
-![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172325993.jpg)
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172339850.png)
 
 **生成评语：**
 
