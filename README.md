@@ -30,12 +30,9 @@
 ### 后端
 
 1. 使用 JWT 技术签发用户登录的 token 令牌，基于 Redis 实现 token 的刷新和失效机制，并通过Spring Security 过滤链过滤非法请求，设计拦截器进行权限校验和异常处理。
-
 2. 为满足阅卷场景的多样化用户属性需求，利用**静态工厂模式 + 模板方法模式**灵活选用对应用户的注册方法，注册对应角色的用户。
-
-3. 利用 Hutool 工具类发送 POST 请求调用**云端接口**，通过 PaddleOCR 和文心大模型处理后获取分数和打分细则，返回给前端进行展示。
+3. 利用RabbitMQ异步通信的特性，通过将阅卷任务存入消息队列，由阅卷服务使用Hutool 工具类调用**云端接口**进行消费，单题响应时间在**2~3秒**，提高阅卷老师的评阅效率。
 4. 使用zip4j、unrar和commons-compress工具包，支持将zip、7z、rar等多种格式的答题卡压缩包解压，并通过 RabbitMQ 消息队列异步处理图片上传请求，通过阿里云OSS服务进行存储。
-
 5. 基于 MyBatis Plus 框架的 QueryWrapper 实现对 MySQL 数据库的灵活查询，并配合 MyBatisX 插件自动生成后端 CRUD 基础代码，减少重复工作。
 
 ### 算法
@@ -138,54 +135,138 @@
 
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062147185.svg)
 
-## 📂功能展示
+## 📂功能模块
 
 本系统分为三个角色：阅卷科目组长、学生和阅卷老师，各角色功能如下图：
 
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404091131620.svg)
 
-### 个人信息管理
+## 🚀业务流程
 
-#### 登录注册界面
+### 系统总体流程
+
+当客户端发送请求时，首先由过滤器链（FilterChain）对于除用户登录注册外的请求进行过滤。对于用户进行登录操作时，由JWT进行token令牌签发，转发到客户端，当客户端后续访问服务端时需要携带token令牌，由JWT进行身份校验成功后方可通过请求。请求通过后，经由controller层进行请求转发并协调service层处理业务逻辑并返回数据到客户端，当请求需要使用模型时，service层将调用云端接口完成业务逻辑。Service层处理业务逻辑时，需要与数据层交互以从数据库中存储或取出数据，从而完成整个业务逻辑的流程。
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172329762.svg)
+
+### 请求处理流程
+
+当服务端接收到客户端的请求时，首先会判断该请求是否适合由Python来处理。如果Python不是必需的，服务端将直接与数据层交互，获取所需数据，并由服务层的业务逻辑进行相应处理。若请求确定需要Python参与，服务端会进一步判断是否需要调用Python模型。若无需调用模型，服务端会将请求数据设置为命令行参数，并调用本地的Python脚本来处理该请求。而若需调用Python模型，服务端则利用Hutool的HttpRequest类，通过封装formData数据发送请求，调用云端接口进行处理。在整个处理过程中，无论是本地处理还是云端处理，一旦处理成功，服务端将直接返回数据给客户端；若处理失败，则返回相应的错误信息。
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172330888.svg)
+
+### 数据访问流程
+
+当服务端需要检索数据时，服务层会与数据层进行交互以获取所需信息。在服务层提交查询请求后，系统会首先判断该请求是否为图片查询。若确定为图片查询请求，系统将转向阿里云OSS进行图片检索。若成功找到图片，则直接返回图片数据；若未找到，则返回相应的错误码。若查询请求非图片相关，系统首先会尝试从Redis缓存中检索数据。若缓存命中，则直接返回数据；若缓存未命中，则需进一步查询数据库。若数据库中仍无所需数据，则返回错误信息；若数据库中存在数据，则将该数据写入Redis缓存，并返回给服务层。
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172330991.svg)
+
+## 📈界面展示
+
+### 登录注册界面
+
+**登录界面：**
 
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404091136816.png)
 
+**注册界面：**
+
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404091137329.png)
 
-#### 个人信息界面
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172316124.png)
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172316513.png)
+
+**找回密码：**
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172316818.png)
+
+### 个人信息界面
+
+**基本资料：**
 
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404091138365.png)
 
-### 题组录入与管理
+**修改密码：**
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172316325.png)
+
+### 题组管理界面
+
+**上传题组：**
 
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404051650374.png)
 
+**查看样卷：**
+
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404091140140.png)
 
-### 任务分配管理
-
-#### 划分题目界面
+### 划分题目界面
 
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062246044.png)
 
-#### 任务分配界面
+### 任务分配界面
 
-![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062247621.png)
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172320872.png)
 
-### 阅卷进度详情
+### 阅卷详情界面
 
-![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062247362.png)
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172321502.png)
 
-### 考生学情分析
+### 学情分析界面
+
+**考情总览：**
 
 ![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404062249632.png)
 
-### 智能评阅辅助
+**各班平均分：**
 
-![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404091520084.png)
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172322395.png)
 
-### 多样评语设计
+**成绩分布情况：**
 
-### 考试信息查询
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172323230.png)
 
-### 知识延展指导
+**试卷质量：**
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172323467.png)
+
+### 智能评阅界面
+
+**题目打分：**
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172324744.png)
+
+**上传答案：**
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172324470.png)
+
+**AI评阅：**
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172324634.png)
+
+**一键提交：**
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172325185.png)
+
+### 多样评语界面
+
+**选择标签：**
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172325515.jpg)
+
+**选择标签：**
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172325993.jpg)
+
+**生成评语：**
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172325947.jpg)
+
+### 考试信息界面
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172327588.png)
+
+### 知识延展界面
+
+![](https://modox.oss-cn-hangzhou.aliyuncs.com/img/202404172327990.png)
