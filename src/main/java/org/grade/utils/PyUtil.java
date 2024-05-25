@@ -1,5 +1,7 @@
 package org.grade.utils;
 
+import cn.hutool.core.util.StrUtil;
+
 import java.io.*;
 
 public class PyUtil {
@@ -26,7 +28,7 @@ public class PyUtil {
             e.printStackTrace();
         }
         // 若result为空
-        if (result.equals("")) {
+        if (StrUtil.isBlank(result)) {
             throw new RuntimeException("不存在条形码");
         }
         return result;
@@ -54,6 +56,13 @@ public class PyUtil {
                 while ((bytesRead = inputStream.read(buffer)) != -1) {
                     outputStream.write(buffer, 0, bytesRead);
                 }
+            }
+
+            // 读取标准错误输出
+            BufferedReader errorReader = new BufferedReader(new InputStreamReader(process.getErrorStream()));
+            String line;
+            while ((line = errorReader.readLine()) != null) {
+                System.err.println(line);
             }
 
             // 等待脚本执行完成

@@ -54,7 +54,9 @@ public class OSSUtil {
             return "文件名为空";
         }
         // UUID生成文件名并拼接拓展名
-        String fileName = UUID.randomUUID() + originalFilename.substring(originalFilename.lastIndexOf("."));
+        UUID uuid = UUID.randomUUID();
+        String fileName = originalFilename.indexOf('.') == -1 ? uuid + originalFilename
+                : uuid + originalFilename.substring(originalFilename.lastIndexOf("."));
 
         // 上传文件到 OSS
         OSS ossClient = new OSSClient(endpoint, keyID, keySecret);

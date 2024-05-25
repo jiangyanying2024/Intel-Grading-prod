@@ -10,7 +10,7 @@ import java.io.IOException;
 
 public interface IRegionService extends IService<Region> {
 
-    Result addRegion(RegionAddRequest request) throws IOException;
+    Result addRegion(RegionAddRequest request, MultipartFile[] files) throws IOException;
 
     Result imageList(RegionListRequest request);
 
@@ -21,4 +21,10 @@ public interface IRegionService extends IService<Region> {
     Result getNumber(RegionGetNumberRequest request);
 
     Result putIntelScore(RegionIntelScoreRequest request, MultipartFile images);
+
+    Result getContent(RegionGetContentRequest request);
+
+    Result regionList(RegionImageRequest request);
+
+    Result getContentAndScore(RegionContentRequest request);
 }

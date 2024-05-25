@@ -12,7 +12,7 @@ public class JwtUtil {
     // token失效：24小时
     public static final String token = "token";
     public static final long EXPIPE = 1000 * 60 * 60 * 10;
-    public static final String APP_SECRET = "";
+    public static final String APP_SECRET = "modox@ukc8BDbRigUDaY6pZFfWus2jZWLPHO";
 
     /**
      * 根据传入的用户Id生成token

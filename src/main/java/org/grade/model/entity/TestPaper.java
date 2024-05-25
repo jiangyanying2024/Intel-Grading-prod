@@ -25,4 +25,5 @@ public class TestPaper {
     private Date createTime;
     private Integer paperStatus;
     private Integer sheetStatus;
+    private String paperPoint;
 }

@@ -1,7 +1,7 @@
 package org.grade.controller;
 
-import org.grade.model.dto.User.*;
 import org.grade.common.Result;
+import org.grade.model.dto.User.*;
 import org.grade.service.IUserService;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;

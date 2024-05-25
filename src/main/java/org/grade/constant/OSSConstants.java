@@ -4,6 +4,8 @@ public class OSSConstants {
     public static final String URL_STORAGE_AVATAR = "grade/avatar/";
     public static final String URL_STORAGE_TESTPAPER = "grade/testpaper/";
     public static final String URL_STORAGE_ANSWERSHEET = "grade/answersheet/";
+    public static final String URL_STORAGE_ANSWER = "grade/answer/";
+
     public static final String URL_STORAGE_REGION = "grade/region/";
     public static final String URL_STORAGE_TEMPLATE = "grade/template/";
 

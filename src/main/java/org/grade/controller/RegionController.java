@@ -16,8 +16,9 @@ public class RegionController {
     private IRegionService regionService;
 
     @PostMapping("/add")
-    public Result addRegion(@RequestBody RegionAddRequest request) throws IOException {
-        return regionService.addRegion(request);
+    public Result addRegion(@RequestPart("entity") RegionAddRequest request,
+                            @RequestPart("template") MultipartFile[] files) throws IOException {
+        return regionService.addRegion(request, files);
     }
 
     @PostMapping("/imageList")
@@ -39,10 +40,23 @@ public class RegionController {
     public Result getNumber(@RequestBody RegionGetNumberRequest request) {
         return regionService.getNumber(request);
     }
-
+    @PostMapping("/getContent")
+    public Result getContent(@RequestBody RegionGetContentRequest request) {
+        return regionService.getContent(request);
+    }
     @PostMapping("/putIntelScore")
     public Result putIntelScore(@RequestPart("entity") RegionIntelScoreRequest request,
                                 @RequestPart("images") MultipartFile images) {
         return regionService.putIntelScore(request, images);
+    }
+
+    @PostMapping("/regionList")
+    public Result regionList(@RequestBody RegionImageRequest request) {
+        return regionService.regionList(request);
+    }
+
+    @PostMapping("/getContentAndScore")
+    public Result getContentAndScore(@RequestBody RegionContentRequest request) {
+        return regionService.getContentAndScore(request);
     }
 }

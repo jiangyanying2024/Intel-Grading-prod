@@ -16,7 +16,7 @@ public class User {
     private String userId;
     private String userName;
     private Integer userSex;
-    private String userPhone;
+    private String userAccount;
     private String userPassword;
     private String userEmail;
     private String userSchool;

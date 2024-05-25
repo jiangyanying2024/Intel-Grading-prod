@@ -8,5 +8,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class RegionIntelScoreRequest {
+    private String regionId;
     private String regionImage;
 }

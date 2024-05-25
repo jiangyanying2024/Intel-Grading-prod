@@ -1,8 +1,6 @@
 package org.grade.service.impl;
 
-import cn.hutool.core.lang.intern.InternUtil;
 import cn.hutool.core.util.BooleanUtil;
-import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -28,7 +26,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
@@ -130,7 +131,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements IT
                     .taskId(task.getTaskId()).taskNum(task.getTaskNum())
                     .regionNumber(task.getRegionNumber())
                     .completedNum(task.getCompletedNum()).taskName(task.getTaskName())
-                    .userName(user.getUserName()).userPhone(user.getUserPhone()).build();
+                    .userName(user.getUserName()).userPhone(user.getUserAccount()).build();
             taskVoList.add(build);
         }
 

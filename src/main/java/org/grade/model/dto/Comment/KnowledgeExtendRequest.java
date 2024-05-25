@@ -1,12 +1,14 @@
-package org.grade.model.dto.Region;
+package org.grade.model.dto.Comment;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class TemplateAddRequest {
+@Builder
+public class KnowledgeExtendRequest {
     private String paperId;
 }

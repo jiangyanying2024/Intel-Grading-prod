@@ -16,7 +16,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Map;
 
-import static org.grade.constant.OSSConstants.*;
+import static org.grade.constant.OSSConstants.FILE_SEPARATOR;
 
 /**
  * 上传文件监听器，异步批量上传文件到云端

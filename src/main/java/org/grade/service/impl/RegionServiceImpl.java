@@ -6,26 +6,36 @@ import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
 import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.grade.common.Result;
 import org.grade.mapper.RegionMapper;
+import org.grade.mapper.UserMapper;
 import org.grade.model.dto.Region.*;
 import org.grade.model.entity.AnswerSheet;
 import org.grade.model.entity.Region;
+import org.grade.model.entity.Template;
 import org.grade.model.entity.TestPaper;
 import org.grade.model.vo.RegionVO;
+import org.grade.model.vo.ScoreAndContent;
+import org.grade.model.vo.ScoreVO;
 import org.grade.service.IAnswerSheetService;
 import org.grade.service.IRegionService;
+import org.grade.service.ITemplateService;
 import org.grade.service.ITestPaperService;
 import org.grade.utils.OSSUtil;
 import org.grade.utils.PyUtil;
+import org.grade.utils.SecurityUtil;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -34,8 +44,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static org.grade.constant.OSSConstants.FILE_SEPARATOR;
-import static org.grade.constant.OSSConstants.URL_STORAGE_REGION;
+import static org.grade.constant.OSSConstants.*;
 import static org.grade.constant.PythonConstants.SEG_SCRIPT_PATH;
 
 @Service
@@ -45,56 +54,105 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
     @Resource
     private ITestPaperService testPaperService;
     @Resource
+    private ITemplateService templateService;
+    @Resource
     private OSSUtil ossUtil;
+    @Resource
+    private UserMapper userMapper;
     @Override
-    public Result addRegion(RegionAddRequest request) throws IOException {
-        // 截取所有学生的题号
-        // 1.获取学校名和学科
-        TestPaper testPaper = testPaperService.lambdaQuery()
+    @Transactional
+    public Result addRegion(RegionAddRequest request, MultipartFile[] files) throws IOException {
+        // 1.将坐标点数组转为json字符串存入testPaper表中
+        List<Point> pointList = request.getPointList();
+        String jsonPoint = JSONUtil.toJsonStr(pointList);
+        boolean update = testPaperService.lambdaUpdate()
                 .eq(TestPaper::getPaperId, request.getPaperId())
-                .one();
-        String schoolName = testPaper.getSchoolName();
-        String paperSubject = testPaper.getPaperSubject();
-        // 2.获取该题组所有答题卡，将坐标点数组转为json字符串
+                .set(TestPaper::getPaperPoint, jsonPoint).update();
+        if (BooleanUtil.isFalse(update)) {
+            return Result.fail("坐标点更新失败");
+        }
+
+        // 2.将空白模板上传至阿里云oss
+        // todo 可能有多个模板
+        String paperId = request.getPaperId();
+        // 2.1.遍历所有模板文件
+        for (MultipartFile file : files) {
+            try {
+                String filename = file.getOriginalFilename();
+                InputStream inputStream = file.getInputStream();
+                String storageUrl = URL_STORAGE_TEMPLATE + paperId + FILE_SEPARATOR;
+                // 2.2.获取存储路径
+                String imageUrl = ossUtil.upload(filename, inputStream, storageUrl);
+                Template build = Template.builder()
+                        .paperId(paperId)
+                        .tmpImage(imageUrl).build();
+                // 2.3.构建wrapper，如果存在就更新，不存在则创建
+                LambdaQueryWrapper<Template> wrapper = new LambdaQueryWrapper<>();
+                wrapper.eq(Template::getPaperId, paperId);
+
+                templateService.saveOrUpdate(build, wrapper);
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+        // 3.获取该题组所有答题卡
         List<AnswerSheet> list = answerSheetService.lambdaQuery()
                 .eq(AnswerSheet::getPaperId, request.getPaperId()).list();
-        List<Point> pointList = request.getPointList();
-        // 2.1.如果没有学生答题卡，则返回错误
+        // 3.1.如果没有学生答题卡，则返回错误
         if (list.size() == 0) {
             return Result.fail("不存在学生答题卡");
         }
         if (pointList.size() == 0) {
             return Result.fail("请先划分阅卷区域");
         }
-        // 3.遍历所有学生答题卡
+        // 4.遍历所有学生答题卡
+        // 4.1.获取学校名和学科
+        TestPaper testPaper = testPaperService.lambdaQuery()
+                .eq(TestPaper::getPaperId, request.getPaperId())
+                .one();
+        String schoolName = testPaper.getSchoolName();
+        String paperSubject = testPaper.getPaperSubject();
+
         for (AnswerSheet sheet: list) {
-            // 3.1.获取每个答题卡image、imageUrl和studentNumber
+            // 4.1.获取每个答题卡image、imageUrl和studentNumber
             String imageUrl = sheet.getImageUrl();
-            // 3.2.拼接存储url
+            // 4.2.拼接存储url
             String storageUrl = URL_STORAGE_REGION
                     + schoolName + FILE_SEPARATOR + paperSubject + FILE_SEPARATOR
                     + sheet.getStudentNumber() + FILE_SEPARATOR;
-            // 3.3.获取文件名
+            // 4.3.获取文件名
             String fileName = sheet.getImageUrl()
                     .substring(sheet.getImageUrl().lastIndexOf('/'));
             int num = 0;
-            // 3.4.迭代坐标集合
+            // 4.4.迭代坐标集合，调用Python脚本，将每一张答题卡进行截取
             for (Point point : pointList) {
+                num += 1;
                 String jsonStr = JSONUtil.toJsonStr(point);
                 byte[] bytes = PyUtil.SegScript(SEG_SCRIPT_PATH, jsonStr, imageUrl);
                 // 获取python脚本传递的byte流
                 String regionUrl = ossUtil.upload(fileName, new ByteArrayInputStream(bytes), storageUrl);
+
+                // 判断是否存在过被分割的答题卡，若存在，进行更新
+                boolean isUpdate = lambdaUpdate()
+                        .eq(Region::getSheetId, sheet.getSheetId())
+                        .eq(Region::getRegionNumber, num)
+                        .set(Region::getRegionImage, regionUrl)
+                        .update();
+                if (BooleanUtil.isTrue(isUpdate)) {
+                    continue;
+                }
+
                 // 将region传入数据库
                 Region build = Region.builder()
                         .sheetId(sheet.getSheetId())
                         .regionImage(regionUrl)
                         .regionScore(0)
-                        .regionNumber(++num).build();
+                        .regionNumber(num).build();
                 save(build);
             }
         }
 
-        return Result.ok("上传成功");
+        return Result.ok("上传完毕");
     }
 
     @Override
@@ -163,7 +221,7 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
         Integer regionNumber = request.getRegionNumber();
         String userId = request.getUserId();
         int num = 0;
-
+        // 根据paperId查询所有答题卡
         List<String> sheetIds = answerSheetService.lambdaQuery()
                 .eq(AnswerSheet::getPaperId, paperId).list()
                 .stream().map(x -> x.getSheetId()).collect(Collectors.toList());
@@ -182,16 +240,21 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
 
         return Result.ok(num);
     }
-    private static final String AUTH_REQUEST_HEADER = "";
-    private static final String AUTH_REQUEST_SECRET = "";
+    @Value("${api.grade.url}")
+    private String GRADE_URL;
+    @Value("${api.grade.request.header}")
+    private String GRADE_REQUEST_HEADER;
+    @Value("${api.grade.request.secret}")
+    private String GRADE_REQUEST_SECRET;
     @Override
     public Result putIntelScore(RegionIntelScoreRequest request, MultipartFile images) {
         // 1.获取对应参数
         String regionImage = request.getRegionImage();
+        String regionId = request.getRegionId();
         String filename = images.getOriginalFilename();
 
         // 2.与算法接口进行联调
-        String body = null;
+        ScoreVO scoreVO = null;
         try {
             // 2.1.获取学生答案和标准答案的二进制
             byte[] studentBytes = HttpUtil.downloadBytes(regionImage);
@@ -215,12 +278,12 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
             File answer = tempAnswerPath.toFile();
 
             // 3.利用hutool工具的HttpRequest请求调用python接口
-            String url = "";
+            String url = GRADE_URL;
             HashMap<String, Object> paramMap = new HashMap<>();
             paramMap.put("student", student);
             paramMap.put("answer", answer);
             HttpResponse execute = HttpRequest.post(url)
-                    .header(AUTH_REQUEST_HEADER, AUTH_REQUEST_SECRET)
+                    .header(GRADE_REQUEST_HEADER, GRADE_REQUEST_SECRET)
                     .form(paramMap)
                     .execute();
             if (ObjectUtil.isNull(execute)) {
@@ -232,16 +295,72 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
             if (status != 200) {
                 return Result.fail("执行失败，错误码：" + status);
             }
-            // 3.2.将返回值转为Bean
-            body = execute.body();
+            // 3.2.将返回值转为Bean，存入数据库中
+            String json = execute.body();
+            scoreVO = JSONUtil.toBean(json, ScoreVO.class);
+
+            boolean update = lambdaUpdate()
+                    .eq(Region::getRegionId, regionId)
+                    .set(Region::getRegionScore, scoreVO.getScore())
+                    .set(Region::getIsGraded, true)
+                    .set(Region::getRegionContent, scoreVO.getContent()).update();
+
             // 3.4.回收临时文件
             Files.delete(tempStudentPath);
             Files.delete(tempAnswerPath);
+
+            if (BooleanUtil.isFalse(update)) {
+                throw new RuntimeException("评分细则保存失败");
+            }
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }
 
-        return Result.ok(body);
+        return Result.ok(scoreVO);
+    }
+
+    @Override
+    public Result getContent(RegionGetContentRequest request) {
+        String regionId = request.getRegionId();
+        // 获取评分
+        String content = lambdaQuery().eq(Region::getRegionId, regionId)
+                .one().getRegionContent();
+        return Result.ok(content);
+    }
+
+    @Override
+    public Result regionList(RegionImageRequest request) {
+        // 前置准备
+        String paperId = request.getPaperId();
+        String userId = SecurityUtil
+                .getUserFromHolder().getUserId();
+        String studentNumber = userMapper.getStudentNumber(userId);
+        // 查询数据库，获取sheetId
+        String sheetId = answerSheetService.lambdaQuery()
+                .eq(AnswerSheet::getPaperId, paperId)
+                .eq(AnswerSheet::getStudentNumber, studentNumber)
+                .one().getSheetId();
+
+        List<RegionVO> collect = lambdaQuery()
+                .eq(Region::getSheetId, sheetId).list().stream()
+                .map(region -> new RegionVO(region.getRegionId(), region.getIsGraded(), region.getRegionImage()))
+                .collect(Collectors.toList());
+
+        return Result.ok(collect);
+    }
+
+    @Override
+    public Result getContentAndScore(RegionContentRequest request) {
+        String regionId = request.getRegionId();
+
+        Region one = lambdaQuery()
+                .eq(Region::getRegionId, regionId)
+                .one();
+        ScoreAndContent build = ScoreAndContent.builder()
+                .score(one.getRegionScore())
+                .content(one.getRegionContent())
+                .build();
+        return Result.ok(build);
     }
 
 }

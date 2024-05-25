@@ -1,6 +1,5 @@
 package org.grade.pattern;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.grade.mapper.UserMapper;
 import org.grade.model.dto.User.UserRegisterRequest;
 import org.grade.model.entity.Student;
@@ -9,7 +8,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.Objects;
 
 @Component
 public class StudentRegister extends UserRegisterTemplate{
@@ -18,12 +16,6 @@ public class StudentRegister extends UserRegisterTemplate{
     @Resource
     private PasswordEncoder passwordEncoder;
 
-    /**
-     * 清除查询手机号判断
-     */
-    public boolean isExistPhone(UserRegisterRequest request) {
-        return false;
-    }
     public void saveUser(UserRegisterRequest request, String avatarUrl) {
         // 1.获取request中的student和user对象
         Student student = request.getStudent();

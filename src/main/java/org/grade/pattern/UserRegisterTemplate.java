@@ -28,8 +28,8 @@ public abstract class UserRegisterTemplate {
 
     public Result register(MultipartFile file, UserRegisterRequest request) {
         // 1.判断手机号是否重复注册
-        if (isExistPhone(request)) {
-            return Result.fail("该手机已注册过用户");
+        if (isExistAccount(request)) {
+            return Result.fail("该手机号或学号已存在用户");
         }
 
         // 2.上传头像
@@ -55,14 +55,14 @@ public abstract class UserRegisterTemplate {
     }
 
     /**
-     * 判断是否存在相同手机号
+     * 判断是否存在相同账号
      * @param request
      * @return
      */
-    public boolean isExistPhone(UserRegisterRequest request) {
-        // 判断手机号是否存在
+    public boolean isExistAccount(UserRegisterRequest request) {
+        // 判断账号是否存在
         QueryWrapper<User> wrapper = new QueryWrapper<>();
-        wrapper.eq("user_phone", request.getUser().getUserPhone());
+        wrapper.eq("user_account", request.getUser().getUserAccount());
         User dataUser = userMapper.selectOne(wrapper);
         if (Objects.isNull(dataUser)) {
             return false;

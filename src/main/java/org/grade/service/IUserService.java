@@ -1,10 +1,10 @@
 package org.grade.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.grade.common.Result;
 import org.grade.model.dto.User.PasswordForgetRequest;
 import org.grade.model.dto.User.UserLoginRequest;
 import org.grade.model.dto.User.UserRegisterRequest;
-import org.grade.common.Result;
 import org.grade.model.dto.User.UserUpdateRequest;
 import org.grade.model.entity.User;
 import org.springframework.web.multipart.MultipartFile;

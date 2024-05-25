@@ -21,4 +21,5 @@ public class Region{
     private Integer regionScore;
     private Boolean isGraded;
     private String regionImage;
+    private String regionContent;
 }

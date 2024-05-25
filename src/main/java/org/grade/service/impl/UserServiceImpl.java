@@ -57,7 +57,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
     @Override
     public Result login(UserLoginRequest user) {
         //AuthenticationManager 进行用户认证，校验手机号和密码是否正确
-        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(user.getUserPhone(), user.getUserPassword());
+        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(user.getUserAccount(), user.getUserPassword());
         Authentication authenticate = authenticationManager.authenticate(authenticationToken);
         //认证失败给出提示
         if (Objects.isNull(authenticate)) {
@@ -112,7 +112,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
                 .userSchool(user.getUserSchool())
                 .userEmail(user.getUserEmail())
                 .userSex(user.getUserSex())
-                .userPhone(user.getUserPhone())
+                .userPhone(user.getUserAccount())
                 .userImage(user.getUserImage()).build();
 
         return Result.ok(userVO);
@@ -170,7 +170,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
     public Result forget(PasswordForgetRequest request) {
         // 设置查询条件
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(User::getUserPhone, request.getUserPhone());
+        wrapper.eq(User::getUserAccount, request.getUserPhone());
         wrapper.eq(User::getUserEmail, request.getUserEmail());
 
         // 获取数据库中的用户

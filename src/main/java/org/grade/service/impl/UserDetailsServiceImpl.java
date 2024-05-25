@@ -2,10 +2,10 @@ package org.grade.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import org.grade.model.entity.LoginUser;
-import org.grade.model.entity.User;
 import org.grade.mapper.MenuMapper;
 import org.grade.mapper.UserMapper;
+import org.grade.model.entity.LoginUser;
+import org.grade.model.entity.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -20,10 +20,10 @@ public class UserDetailsServiceImpl extends ServiceImpl<UserMapper, User>  imple
     @Resource
     private MenuMapper menuMapper;
     @Override
-    public UserDetails loadUserByUsername(String userPhone) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String userAccount) throws UsernameNotFoundException {
         //根据用户名查询用户信息
         QueryWrapper<User> wrapper = new QueryWrapper<>();
-        wrapper.eq("user_phone", userPhone);
+        wrapper.eq("user_account", userAccount);
         User user = getOne(wrapper);
         //若数据库中不存在用户
         if (Objects.isNull(user)) {
