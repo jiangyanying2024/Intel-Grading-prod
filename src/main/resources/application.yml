@@ -60,6 +60,20 @@ pagehelper:
   helper-dialect: mysql
   reasonable: true
   support-methods-arguments: true
-
-
-
+# 设定云端接口请求头
+api:
+  grade: # 设定智能阅卷云端接口
+    url:
+    request:
+      header:
+      secret:
+  comment: # 设定多样评语云端接口
+    url:
+    request:
+      header:
+      secret:
+  extend: # 设定智能辅助云端接口
+    url:
+    request:
+      header:
+      secret:
