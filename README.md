@@ -4,6 +4,8 @@
 >
 > 前端开源链接：https://gitee.com/bchena/smart
 >
+> 项目演示视频：[赛博智评——智能阅卷平台](https://www.bilibili.com/video/BV1Lf42197CS/?buvid=XY25E7A20959E591B517FB95927E9B117C4C6&from_spmid=dt.space-dt.video.0&is_story_h5=false&mid=oBjYTFEP9aPMi2dJCdx2tH8FTQ%2FSZMtL1rElX6M3iMo%3D&p=1&plat_id=116&share_from=ugc&share_medium=android&share_plat=android&share_session_id=5fc4760d-73fd-4feb-8741-8a961681e8c7&share_source=QQ&share_tag=s_i&spmid=united.player-video-detail.0.0&timestamp=1716875764&unique_k=PjxrtOQ&up_id=3546691382807435)
+> 
 > 阅卷辅助平台应用：
 >
 > * [轻量版](https://aistudio.baidu.com/application/detail/24561)（由于云服算力限制原因，轻量版使用超轻量化OCR模型）
