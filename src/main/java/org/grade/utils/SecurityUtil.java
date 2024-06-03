@@ -1,8 +1,8 @@
 package org.grade.utils;
 
 import cn.hutool.json.JSONUtil;
-import org.grade.model.entity.LoginUser;
-import org.grade.model.entity.User;
+import org.grade.model.LoginUser;
+import org.grade.model.User;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -11,7 +11,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.lang.reflect.Field;
 
-import static org.grade.constant.RedisConstants.LOGIN_CODE_KEY;
+import static org.grade.constant.RedisConstant.LOGIN_CODE_KEY;
 
 public class SecurityUtil {
     /**

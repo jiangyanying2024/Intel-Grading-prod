@@ -2,9 +2,9 @@ package org.grade.pattern;
 
 import cn.hutool.json.JSONUtil;
 import org.grade.mapper.UserMapper;
-import org.grade.model.dto.User.TeacherDTO;
-import org.grade.model.dto.User.UserRegisterRequest;
-import org.grade.model.entity.User;
+import org.grade.bean.request.User.UserRegisterRequest;
+import org.grade.bean.dto.TeacherDTO;
+import org.grade.model.User;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 

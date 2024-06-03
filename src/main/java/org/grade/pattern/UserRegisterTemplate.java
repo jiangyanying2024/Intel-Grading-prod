@@ -3,8 +3,8 @@ package org.grade.pattern;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.grade.common.Result;
 import org.grade.mapper.UserMapper;
-import org.grade.model.dto.User.UserRegisterRequest;
-import org.grade.model.entity.User;
+import org.grade.bean.request.User.UserRegisterRequest;
+import org.grade.model.User;
 import org.grade.utils.OSSUtil;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Objects;
 
-import static org.grade.constant.OSSConstants.URL_STORAGE_AVATAR;
+import static org.grade.constant.OSSConstant.URL_STORAGE_AVATAR;
 
 @Component
 public abstract class UserRegisterTemplate {

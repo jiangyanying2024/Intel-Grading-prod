@@ -1,6 +1,6 @@
 package org.grade.utils;
 
-import cn.hutool.core.util.StrUtil;
+import org.grade.common.ServiceException;
 
 import java.io.*;
 
@@ -17,19 +17,19 @@ public class PyUtil {
             BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
 
             while ((line = reader.readLine()) != null) {
+                System.out.println(line);
                 result = line;
             }
 
             // 等待脚本执行完成
             int exitCode = process.waitFor();
-            System.out.println("\nExited with error code : " + exitCode);
-
+            System.out.println("Python脚本返回码："+ exitCode);
+            // 若result为空
+            if (exitCode == 2) {
+                throw new ServiceException("划分脚本执行错误");
+            }
         } catch (Exception e) {
-            e.printStackTrace();
-        }
-        // 若result为空
-        if (StrUtil.isBlank(result)) {
-            throw new RuntimeException("不存在条形码");
+            throw new ServiceException(e.getMessage());
         }
         return result;
     }
@@ -68,14 +68,14 @@ public class PyUtil {
             // 等待脚本执行完成
             int exitCode = process.waitFor();
             if (exitCode != 0) {
-                throw new IOException("Python script exited with error code: " + exitCode);
+                throw new ServiceException("Python script exited with error code: " + exitCode);
             }
 
             // 返回脚本的输出作为字节数组
             return outputStream.toByteArray();
 
         } catch (Exception e) {
-            throw new RuntimeException("Error running Python script", e);
+            throw new ServiceException(e.getMessage());
         }
     }
 }

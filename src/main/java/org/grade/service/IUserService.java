@@ -1,32 +1,18 @@
 package org.grade.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import org.grade.common.Result;
-import org.grade.model.dto.User.PasswordForgetRequest;
-import org.grade.model.dto.User.UserLoginRequest;
-import org.grade.model.dto.User.UserRegisterRequest;
-import org.grade.model.dto.User.UserUpdateRequest;
-import org.grade.model.entity.User;
-import org.springframework.web.multipart.MultipartFile;
+import org.grade.model.User;
+import org.grade.bean.response.StudentResponse;
 
-import java.io.IOException;
+import java.util.List;
 
 public interface IUserService extends IService<User> {
-    Result login(UserLoginRequest userLoginRequest);
+    Integer getRoleId(String userId);
 
-    Result logout();
+    String getStudentNumber(String userId);
 
-    Result register(MultipartFile file, UserRegisterRequest userRegisterRequest) throws IOException;
+    String selectClass(String userId);
 
-    Result info();
+    List<StudentResponse> studentList(String studentClass, String userSchool);
 
-    Result update(UserUpdateRequest userUpdateRequest);
-
-    Result change(String rawPassword, String newPassword);
-
-    Result forget(PasswordForgetRequest passwordForgetRequest);
-
-    Result avatar(MultipartFile file);
-
-    Result profile();
 }

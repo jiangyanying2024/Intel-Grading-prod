@@ -2,7 +2,7 @@ package org.grade.mapper;
 
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import org.grade.model.entity.Menu;
+import org.grade.model.Menu;
 
 import java.util.List;
 

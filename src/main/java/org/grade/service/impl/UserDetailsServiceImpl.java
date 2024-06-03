@@ -2,10 +2,10 @@ package org.grade.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.grade.model.LoginUser;
+import org.grade.model.User;
 import org.grade.mapper.MenuMapper;
 import org.grade.mapper.UserMapper;
-import org.grade.model.entity.LoginUser;
-import org.grade.model.entity.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;

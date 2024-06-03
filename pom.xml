@@ -40,6 +40,25 @@
   </dependencyManagement>
 
   <dependencies>
+    <!-- 数据复制-->
+    <dependency>
+      <groupId>org.mapstruct</groupId>
+      <artifactId>mapstruct</artifactId>
+      <version>1.3.0.Final</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.mapstruct</groupId>
+      <artifactId>mapstruct-processor</artifactId>
+      <version>1.3.0.Final</version>
+    </dependency>
+
+    <!--国际化-->
+    <dependency>
+      <groupId>com.google.guava</groupId>
+      <artifactId>guava</artifactId>
+      <version>32.0.0-android</version>
+    </dependency>
 
     <!--集成redis-->
     <dependency>
@@ -52,14 +71,14 @@
     <dependency>
       <groupId>com.fasterxml.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
-      <version>2.11.4</version>
+      <version>2.13.4.1</version>
     </dependency>
 
     <!-- lombok 自动生成get、set方法       -->
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
-      <version>1.18.20</version>
+      <version>1.18.10</version>
       <scope>provided</scope>
     </dependency>
 
@@ -128,7 +147,7 @@
     <dependency>
       <groupId>cn.hutool</groupId>
       <artifactId>hutool-all</artifactId>
-      <version>5.7.17</version>
+      <version>5.8.28</version>
     </dependency>
 
     <dependency>
@@ -165,7 +184,7 @@
     <dependency>
       <groupId>net.lingala.zip4j</groupId>
       <artifactId>zip4j</artifactId>
-      <version>1.3.2</version>
+      <version>2.11.3</version>
     </dependency>
 <!--    多种解压格式转化-->
     <dependency>

@@ -1,62 +1,76 @@
 package org.grade.controller;
 
+import org.grade.bean.request.Region.*;
 import org.grade.common.Result;
-import org.grade.model.dto.Region.*;
-import org.grade.service.IRegionService;
+import org.grade.manage.ExamInfoManage;
+import org.grade.manage.PaperMarkingManage;
+import org.grade.manage.RegionDivideManage;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
-import java.io.IOException;
 
 @RestController
 @RequestMapping("/region")
 public class RegionController {
     @Resource
-    private IRegionService regionService;
+    private ExamInfoManage examInfoManage;
+
+    @Resource
+    private PaperMarkingManage paperMarkingManage;
+
+    @Resource
+    private RegionDivideManage regionDivideManage;
 
     @PostMapping("/add")
-    public Result addRegion(@RequestPart("entity") RegionAddRequest request,
-                            @RequestPart("template") MultipartFile[] files) throws IOException {
-        return regionService.addRegion(request, files);
+    public Result divideRegion(@RequestPart("entity") RegionAddRequest request,
+                            @RequestPart("template") MultipartFile[] files) {
+        return regionDivideManage.divideRegion(request, files);
+    }
+
+    @PostMapping("/point/get")
+    public Result template(@RequestBody TemplateGetRequest request) {
+        return regionDivideManage.getTemplate(request);
     }
 
     @PostMapping("/imageList")
-    public Result imageList(@RequestBody RegionListRequest request) {
-        return regionService.imageList(request);
+    public Result queryGradingRegion(@RequestBody RegionListRequest request) {
+        return paperMarkingManage.queryGradingRegion(request);
     }
 
     @PostMapping("/getScore")
-    public Result getScore(@RequestBody RegionGetScoreRequest request) {
-        return regionService.getScore(request);
+    public Result queryRegionScore(@RequestBody RegionGetScoreRequest request) {
+        return paperMarkingManage.queryRegionScore(request);
     }
 
     @PostMapping("/putScore")
-    public Result putScore(@RequestBody RegionPutScoreRequest request) {
-        return regionService.putScore(request);
+    public Result updateRegionScore(@RequestBody RegionPutScoreRequest request) {
+        return paperMarkingManage.updateRegionScore(request);
     }
 
     @PostMapping("/getNumber")
-    public Result getNumber(@RequestBody RegionGetNumberRequest request) {
-        return regionService.getNumber(request);
+    public Result queryEvaluatedCount(@RequestBody RegionGetNumberRequest request) {
+        return paperMarkingManage.queryEvaluatedCount(request);
     }
-    @PostMapping("/getContent")
-    public Result getContent(@RequestBody RegionGetContentRequest request) {
-        return regionService.getContent(request);
-    }
+
     @PostMapping("/putIntelScore")
     public Result putIntelScore(@RequestPart("entity") RegionIntelScoreRequest request,
                                 @RequestPart("images") MultipartFile images) {
-        return regionService.putIntelScore(request, images);
+        return paperMarkingManage.putIntelScore(request, images);
+    }
+
+    @PostMapping("/getContent")
+    public Result queryRegionContent(@RequestBody RegionGetContentRequest request) {
+        return examInfoManage.queryRegionContent(request);
     }
 
     @PostMapping("/regionList")
-    public Result regionList(@RequestBody RegionImageRequest request) {
-        return regionService.regionList(request);
+    public Result queryRegionList(@RequestBody RegionImageRequest request) {
+        return examInfoManage.queryRegionList(request);
     }
 
     @PostMapping("/getContentAndScore")
-    public Result getContentAndScore(@RequestBody RegionContentRequest request) {
-        return regionService.getContentAndScore(request);
+    public Result queryContentAndScore(@RequestBody RegionContentRequest request) {
+        return examInfoManage.queryContentAndScore(request);
     }
 }

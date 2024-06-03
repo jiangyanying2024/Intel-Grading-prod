@@ -1,9 +1,9 @@
 package org.grade.pattern;
 
 import org.grade.mapper.UserMapper;
-import org.grade.model.dto.User.UserRegisterRequest;
-import org.grade.model.entity.Student;
-import org.grade.model.entity.User;
+import org.grade.bean.request.User.UserRegisterRequest;
+import org.grade.model.Student;
+import org.grade.model.User;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 

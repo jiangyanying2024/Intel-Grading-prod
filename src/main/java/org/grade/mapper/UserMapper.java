@@ -2,8 +2,8 @@ package org.grade.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
-import org.grade.model.entity.User;
-import org.grade.model.vo.StudentVO;
+import org.grade.model.User;
+import org.grade.bean.response.StudentResponse;
 
 import java.util.List;
 
@@ -21,8 +21,8 @@ public interface UserMapper extends BaseMapper<User> {
 
     String selectClass(@Param("userId") String userId);
 
-    List<StudentVO> studentList(@Param("studentClass") String studentClass,
-                                @Param("userSchool") String userSchool);
+    List<StudentResponse> studentList(@Param("studentClass") String studentClass,
+                                      @Param("userSchool") String userSchool);
 
     String getStudentNumber(@Param("userId") String userId);
 

@@ -1,8 +1,8 @@
 package org.grade.controller;
 
+import org.grade.bean.request.User.*;
 import org.grade.common.Result;
-import org.grade.model.dto.User.*;
-import org.grade.service.IUserService;
+import org.grade.manage.UserInfoManage;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -14,48 +14,50 @@ import java.io.IOException;
 @RequestMapping("/user")
 public class UserController {
     @Resource
-    private IUserService userService;
+    private UserInfoManage userInfoManage;
+
     @PostMapping("/login")
     public Result login(@RequestBody UserLoginRequest userLoginRequest) {
-        return userService.login(userLoginRequest);
+        return userInfoManage.login(userLoginRequest);
     }
 
     @GetMapping("/profile")
     public Result profile() {
-        return userService.profile();
+        return userInfoManage.profile();
     }
+
     @GetMapping("/logout")
     public Result logout() {
-        return userService.logout();
+        return userInfoManage.logout();
     }
 
     @PostMapping("/register")
     public Result register(@RequestPart("file") MultipartFile file,
                            @RequestPart("entity") UserRegisterRequest userRegisterRequest) throws IOException {
-        return userService.register(file, userRegisterRequest);
+        return userInfoManage.register(file, userRegisterRequest);
     }
     @PutMapping("/avatar")
     public Result avatar(@RequestPart("file") MultipartFile file){
-        return userService.avatar(file);
+        return userInfoManage.avatar(file);
     }
     @GetMapping("info")
     public Result info() {
-        return userService.info();
+        return userInfoManage.info();
     }
 
     @PutMapping("/update")
     public Result update(@RequestBody UserUpdateRequest userUpdateRequest) {
-        return userService.update(userUpdateRequest);
+        return userInfoManage.update(userUpdateRequest);
     }
 
     @PostMapping("/forget")
     public Result forget(@RequestBody PasswordForgetRequest passwordForgetRequest) {
-        return userService.forget(passwordForgetRequest);
+        return userInfoManage.forget(passwordForgetRequest);
     }
 
     @PutMapping("/change")
     public Result change(@RequestBody PasswordChangeRequest passwordChangeRequest) {
-        return userService
+        return userInfoManage
                 .change(passwordChangeRequest.getRawPassword(), passwordChangeRequest.getNewPassword());
     }
 }
