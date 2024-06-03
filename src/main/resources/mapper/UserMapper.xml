@@ -27,4 +27,27 @@
         FROM grd_user_role
         WHERE user_id = #{userId}
     </select>
+
+    <select id="selectClass" resultType="java.lang.String">
+        SELECT teacher_class
+        FROM grd_teacher
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="studentList" resultType="org.grade.bean.response.StudentResponse">
+        SELECT gu.user_id, gu.user_name
+        FROM grd_user gu
+            JOIN (
+                SELECT DISTINCT user_id
+                FROM grd_student
+                WHERE student_class = #{studentClass}
+            ) gs ON gu.user_id = gs.user_id
+        WHERE gu.user_school = #{userSchool}
+    </select>
+
+    <select id="getStudentNumber" resultType="java.lang.String">
+        SELECT student_number
+            FROM grd_student
+        WHERE user_id = #{userId}
+    </select>
 </mapper>
