@@ -2,10 +2,11 @@ package org.grade.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import org.grade.model.LoginUser;
-import org.grade.model.User;
+import org.grade.common.ServiceException;
 import org.grade.mapper.MenuMapper;
 import org.grade.mapper.UserMapper;
+import org.grade.model.LoginUser;
+import org.grade.model.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -27,7 +28,7 @@ public class UserDetailsServiceImpl extends ServiceImpl<UserMapper, User>  imple
         User user = getOne(wrapper);
         //若数据库中不存在用户
         if (Objects.isNull(user)) {
-            throw new RuntimeException("该手机号未注册");
+            throw new ServiceException("user.is.null");
         }
         // 根据用户查询权限信息 添加到LoginUser中
         List<String> list = menuMapper.selectPermsByUserId(user.getUserId());

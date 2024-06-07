@@ -1,14 +1,14 @@
 package org.grade.manage;
 
-import org.grade.common.Result;
-import org.grade.common.ServiceException;
 import org.grade.bean.request.Region.RegionContentRequest;
 import org.grade.bean.request.Region.RegionGetContentRequest;
 import org.grade.bean.request.Region.RegionImageRequest;
+import org.grade.bean.response.RegionContentResponse;
+import org.grade.bean.response.RegionResponse;
+import org.grade.common.Result;
+import org.grade.common.ServiceException;
 import org.grade.model.AnswerSheet;
 import org.grade.model.Region;
-import org.grade.bean.response.RegionResponse;
-import org.grade.bean.response.RegionContentResponse;
 import org.grade.service.IAnswerSheetService;
 import org.grade.service.IRegionService;
 import org.grade.service.IUserService;

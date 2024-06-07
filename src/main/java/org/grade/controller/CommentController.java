@@ -1,13 +1,13 @@
 package org.grade.controller;
 
-import org.grade.common.Result;
-import org.grade.manage.CommentWriteManage;
-import org.grade.manage.KnowledgeGuideManage;
 import org.grade.bean.request.Comment.IntelCommentRequest;
 import org.grade.bean.request.Comment.KnowledgeExtendRequest;
 import org.grade.bean.request.Comment.PutCommentRequest;
 import org.grade.bean.request.Comment.QusetionCommentRequest;
 import org.grade.bean.request.User.StudentInquireRequest;
+import org.grade.common.Result;
+import org.grade.manage.CommentWriteManage;
+import org.grade.manage.KnowledgeGuideManage;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;

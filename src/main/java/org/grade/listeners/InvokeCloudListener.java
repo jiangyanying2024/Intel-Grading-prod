@@ -1,16 +1,16 @@
 package org.grade.listeners;
 
-import cn.hutool.core.util.BooleanUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
 import cn.hutool.json.JSONUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.grade.bean.dto.IntelGradingDTO;
-import org.grade.common.ServiceException;
-import org.grade.model.Region;
 import org.grade.bean.dto.ScoreDTO;
-import org.grade.service.IRegionService;
+import org.grade.common.ServiceException;
 import org.springframework.amqp.core.ExchangeTypes;
 import org.springframework.amqp.rabbit.annotation.*;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -23,9 +23,10 @@ import java.util.Base64;
 import java.util.HashMap;
 
 @Component
+@Slf4j
 public class InvokeCloudListener {
     @Resource
-    private IRegionService regionService;
+    private RabbitTemplate rabbitTemplate;
     @Value("${api.grade.url}")
     private String GRADE_URL;
     @Value("${api.grade.request.header}")
@@ -70,28 +71,26 @@ public class InvokeCloudListener {
 
             // 3.1.判断接口是否调用成功
             int status = execute.getStatus();
+
             if (status != 200) {
                 throw new ServiceException("执行失败，错误码：" + status);
             }
-            // 3.2.将返回值转为Bean，存入数据库中
+            // 3.2.将返回值转为Bean，发送给回调函数
             String json = execute.body();
-            ScoreDTO scoreDTO = JSONUtil.toBean(json, ScoreDTO.class);
-
-            boolean update = regionService.lambdaUpdate()
-                    .eq(Region::getRegionId, gradingDTO.getRegionId())
-                    .set(Region::getRegionScore, scoreDTO.getScore())
-                    .set(Region::getIsGraded, true)
-                    .set(Region::getRegionContent, scoreDTO.getContent()).update();
-
-            if (BooleanUtil.isFalse(update)) {
-                throw new RuntimeException("评分细则保存失败");
+            if (StrUtil.isEmpty(json)) {
+                throw new ServiceException("响应体为空，请检查接口状态");
             }
 
-            // 删除临时文件
+            log.info("阅卷接口响应体{}", json);
+            ScoreDTO scoreDTO = JSONUtil.toBean(json, ScoreDTO.class);
+            scoreDTO.setRegionId(gradingDTO.getRegionId());
+            rabbitTemplate.convertAndSend("intel.fanout", "", scoreDTO);
+
+            // 3.3.删除临时文件
             Files.delete(tempStudentPath);
             Files.delete(tempAnswerPath);
         } catch (Exception e) {
-            throw new RuntimeException("文件处理失败", e);
+            throw new ServiceException("云端接口请求异常", e);
         }
     }
 }

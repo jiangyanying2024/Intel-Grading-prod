@@ -3,6 +3,7 @@ package org.grade.utils;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import org.grade.common.ServiceException;
 import org.springframework.util.StringUtils;
 
 import java.util.Date;
@@ -44,8 +45,7 @@ public class JwtUtil {
                 return false;
             Jwts.parser().setSigningKey(APP_SECRET).parseClaimsJws(jwtToken);
         } catch (Exception e) {
-            e.printStackTrace();
-            return false;
+            throw new ServiceException();
         }
         return true;
     }

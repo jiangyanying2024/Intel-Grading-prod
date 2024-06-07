@@ -1,9 +1,9 @@
 package org.grade.pattern;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.grade.bean.request.User.UserRegisterRequest;
 import org.grade.common.Result;
 import org.grade.mapper.UserMapper;
-import org.grade.bean.request.User.UserRegisterRequest;
 import org.grade.model.User;
 import org.grade.utils.OSSUtil;
 import org.springframework.security.crypto.password.PasswordEncoder;

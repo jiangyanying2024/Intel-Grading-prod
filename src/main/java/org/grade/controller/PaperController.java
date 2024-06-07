@@ -1,11 +1,11 @@
 package org.grade.controller;
 
-import org.grade.common.Result;
-import org.grade.manage.QuestionGroupManage;
 import org.grade.bean.request.TestPaper.TestPaperDeleteRequest;
 import org.grade.bean.request.TestPaper.TestPaperPageRequest;
 import org.grade.bean.request.TestPaper.TestPaperPointGetRequest;
 import org.grade.bean.request.TestPaper.TestPaperUpdateRequest;
+import org.grade.common.Result;
+import org.grade.manage.QuestionGroupManage;
 import org.grade.model.TestPaper;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;

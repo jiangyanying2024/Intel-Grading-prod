@@ -1,6 +1,9 @@
 package org.grade.utils;
 
 import cn.hutool.json.JSONUtil;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.grade.common.ServiceException;
 import org.grade.model.LoginUser;
 import org.grade.model.User;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -46,7 +49,14 @@ public class SecurityUtil {
         String userId = getUserFromHolder().getUserId();
         // 获取缓存中的user对象
         String jsonCache = stringRedisTemplate.opsForValue().get(LOGIN_CODE_KEY + userId);
-        LoginUser userCache = JSONUtil.toBean(jsonCache, LoginUser.class);
+        ObjectMapper objectMapper = new ObjectMapper();
+
+        LoginUser userCache = null;
+        try {
+            userCache = objectMapper.readValue(jsonCache, LoginUser.class);
+        } catch (JsonProcessingException e) {
+            throw new ServiceException("JSON转换异常", e);
+        }
         User newUser = userCache.getUser();
 
         // 利用反射机制获取User类的所有字段

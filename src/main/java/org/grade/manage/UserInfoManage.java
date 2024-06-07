@@ -4,20 +4,23 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import org.grade.common.Result;
 import org.grade.bean.request.User.PasswordForgetRequest;
 import org.grade.bean.request.User.UserLoginRequest;
 import org.grade.bean.request.User.UserRegisterRequest;
 import org.grade.bean.request.User.UserUpdateRequest;
+import org.grade.bean.response.ProfileResponse;
+import org.grade.bean.response.UserInfoResponse;
+import org.grade.common.Result;
 import org.grade.common.ServiceException;
 import org.grade.model.LoginUser;
 import org.grade.model.User;
-import org.grade.bean.response.ProfileResponse;
-import org.grade.bean.response.UserInfoResponse;
 import org.grade.pattern.UserRegisterFactory;
 import org.grade.pattern.UserRegisterTemplate;
 import org.grade.service.IUserService;
-import org.grade.utils.*;
+import org.grade.utils.ConverterUtil;
+import org.grade.utils.JwtUtil;
+import org.grade.utils.OSSUtil;
+import org.grade.utils.SecurityUtil;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -58,11 +61,13 @@ public class UserInfoManage {
     public Result login(UserLoginRequest user) {
         //AuthenticationManager 进行用户认证，校验手机号和密码是否正确
         UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(user.getUserAccount(), user.getUserPassword());
-        Authentication authenticate = authenticationManager.authenticate(authenticationToken);
-        //认证失败给出提示
-        if (Objects.isNull(authenticate)) {
-            throw new RuntimeException("用户名或密码错误");
+        Authentication authenticate;
+        try {
+            authenticate = authenticationManager.authenticate(authenticationToken);
+        } catch (RuntimeException e) {
+            throw new ServiceException(e.getMessage());
         }
+        //认证失败给出提示
         //认证通过，生成jwt并返回
         LoginUser loginUser = (LoginUser) authenticate.getPrincipal();
         String userId = loginUser.getUser().getUserId();
@@ -128,7 +133,7 @@ public class UserInfoManage {
         User user = converterUtil.req2User(userUpdateRequest);
 
         if (!userService.update(user, wrapper)) {
-            return Result.fail("更新失败");
+            throw new ServiceException("update.error");
         }
 
         // 更新缓存
@@ -147,13 +152,13 @@ public class UserInfoManage {
 
         //如果原始密码与数据库不同
         if (!passwordEncoder.matches(rawPassword, password)) {
-            return Result.fail("原始密码错误！");
+            throw new ServiceException("raw.pwd.error");
         }
         // 新密码加密后存入数据库
         user.setUserPassword(passwordEncoder.encode(newPassword));
 
         if (!userService.update(user, wrapper)) {
-            return Result.fail("更新失败");
+            throw new ServiceException("update.error");
         }
         // 更新缓存
         SecurityUtil.UpdateCache(user, stringRedisTemplate);

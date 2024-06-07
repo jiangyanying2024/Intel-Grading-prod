@@ -4,15 +4,15 @@ import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import org.grade.common.Result;
 import org.grade.bean.request.Region.Point;
 import org.grade.bean.request.Region.RegionAddRequest;
 import org.grade.bean.request.Region.TemplateGetRequest;
+import org.grade.bean.response.TemplateGetResponse;
+import org.grade.common.Result;
 import org.grade.model.AnswerSheet;
 import org.grade.model.Region;
 import org.grade.model.Template;
 import org.grade.model.TestPaper;
-import org.grade.bean.response.TemplateGetResponse;
 import org.grade.service.IAnswerSheetService;
 import org.grade.service.IRegionService;
 import org.grade.service.ITemplateService;
@@ -30,7 +30,6 @@ import java.io.InputStream;
 import java.util.List;
 
 import static org.grade.constant.OSSConstant.*;
-import static org.grade.constant.OSSConstant.FILE_SEPARATOR;
 import static org.grade.constant.PythonConstant.SEG_SCRIPT_PATH;
 
 @Service
